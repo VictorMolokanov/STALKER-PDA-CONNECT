@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>STALKER PDA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{background:#12130f;color:#c9bfa8;font:17px/1.5 "Segoe UI",sans-serif;margin:0 auto;padding:28px 20px;max-width:720px}
+h1{color:#e7dfc8;font-size:26px;margin:0 0 4px}h2{color:#e7dfc8;font-size:19px;margin:0 0 10px}
+p{margin:8px 0}a{color:#e7a80c}.dim{color:#9a917c;font-size:15px}
+section{background:#1a1b16;border:1px solid #3f3c30;border-radius:4px;padding:18px;margin:18px 0}
+button{font:inherit;color:#c9bfa8;background:#26261d;border:1px solid #575343;border-radius:4px;padding:9px 16px;cursor:pointer}
+button:hover{background:#34332a}button:focus-visible,input:focus-visible{outline:2px solid #e7a80c}button:disabled{opacity:.5}
+.strong{background:#4c3d10;border-color:#e7a80c;color:#ffe2a0;font-weight:bold}
+.found button{display:block;width:100%;text-align:left;margin:8px 0;word-break:break-all}
+.line{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+input{font:inherit;flex:1 1 260px;min-width:0;background:#0d0e0b;color:#e7dfc8;border:1px solid #575343;border-radius:4px;padding:9px}
+.error{color:#e0694f}progress{width:100%;height:18px;accent-color:#e7a80c}
+.phone{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}.phone>div{flex:1 1 300px}
+.address{font-size:26px;font-weight:bold;color:#e7a80c;word-break:break-all}
+svg{width:190px;height:190px;background:#fff;flex:none}ol{padding-left:22px;margin:8px 0}
+select{font:inherit;color:#c9bfa8;background:#26261d;border:1px solid #575343;border-radius:4px;padding:6px}.lang{float:right}
+</style></head><body>
+<label class="lang"><select id="language"></select></label>
+<h1 data-t="title"></h1>
+<p class="dim"><span data-t="fan"></span>
+<a href="https://store.steampowered.com/app/4500/" target="_blank" rel="noopener noreferrer" data-t="game"></a>
+<a href="https://github.com/VictorMolokanov/STALKER-PDA-CONNECT" target="_blank" rel="noopener noreferrer" data-t="source"></a></p>
+<p data-t="about"></p>
+<p><b data-t="no_live"></b> <span data-t="no_live_more"></span></p>
+<p id="error" class="error" role="alert" hidden></p>
+
+<section id="choose" hidden><h2 data-t="choose"></h2>
+<div id="found" class="found"></div>
+<p id="nothing" data-t="nothing" hidden></p>
+<div class="line"><button id="pick" data-t="other"></button></div>
+<form id="form" class="line"><input id="path"  autocomplete="off" spellcheck="false"><button data-t="build"></button></form>
+</section>
+
+<section id="work" hidden><h2 id="stage" aria-live="polite"></h2><progress id="bar"></progress>
+<p class="dim" id="folder"></p><p class="dim" data-t="first"></p></section>
+
+<section id="wall" hidden><h2 data-t="wall"></h2>
+<p data-t="wall_text"></p></section>
+
+<section id="ready" hidden><h2 data-t="ready"></h2><div class="phone"><div>
+<p class="address" id="address"></p>
+<ol><li data-t="step1"></li>
+<li id="step2"></li>
+<li data-t="step3"></li>
+<li id="other" data-t="step4" hidden></li>
+<li data-t="step5"></li></ol>
+<p data-t="done"></p></div><svg id="qr" role="img"></svg></div></section>
+
+<p><button id="quit" data-t="quit"></button></p>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const T = /*WORDS*/null;
+let shown = "", language = "";
+function say(key, ...values) {
+  return ((T.words[language] || {})[key] || T.words[T.spare][key] || key).replace(/\{(\d)\}/g, (_, i) => values[i]);
+}
+function speak(code) {
+  if (code === language) return;
+  language = code;
+  document.documentElement.lang = code; document.title = say("title");
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = say(e.dataset.t); });
+  $("path").placeholder = say("paste"); $("path").setAttribute("aria-label", say("path")); $("qr").setAttribute("aria-label", say("qr"));
+  $("language").value = code;
+}
+Object.keys(T.names).forEach(code => $("language").add(new Option(T.names[code], code)));
+$("language").onchange = () => send("language", $("language").value);
+async function send(name, body) {
+  try { await fetch(name, {method: "POST", body: body || ""}); } catch (e) { /* стан покаже tick */ }
+  tick();
+}
+function begin(folder) { send("begin", folder); }
+function draw(s) {
+  const text = JSON.stringify(s);
+  if (text === shown) return;
+  shown = text;
+  speak(s.language);
+  $("error").hidden = !s.error; $("error").textContent = s.error;
+  $("choose").hidden = s.step !== "choose";
+  $("work").hidden = s.step !== "reading" && s.step !== "packing";
+  $("wall").hidden = s.step === "choose";
+  $("ready").hidden = s.step !== "ready";
+  $("pick").hidden = !s.pick;
+  $("nothing").hidden = s.found.length > 0;
+  $("found").replaceChildren(...s.found.map(folder => {
+    const button = document.createElement("button");
+    button.className = "strong"; button.textContent = say("build_from", folder); button.onclick = () => begin(folder);
+    return button;
+  }));
+  $("folder").textContent = s.folder;
+  $("stage").textContent = s.step === "packing" ? say("pictures", s.done, s.total) : say("reading");
+  if (s.step === "packing" && s.total) { $("bar").max = s.total; $("bar").value = s.done; } else $("bar").removeAttribute("value");
+  $("address").textContent = s.url.replace("http://", ""); $("step2").textContent = say("step2", s.url.replace("http://", "") + "/app");
+  $("other").hidden = s.usual;
+  if (s.qr) {
+    const n = s.qr.length + 8;
+    $("qr").setAttribute("viewBox", "0 0 " + n + " " + n);
+    let path = "";
+    s.qr.forEach((row, y) => row.forEach((dark, x) => { if (dark) path += "M" + (x + 4) + " " + (y + 4) + "h1v1h-1z"; }));
+    $("qr").innerHTML = '<path shape-rendering="crispEdges" d="' + path + '"/>';
+  }
+}
+let closed = false;
+async function tick() {
+  if (closed) return;
+  try { draw(await (await fetch("state")).json()); }
+  catch (e) { $("error").hidden = false; $("error").textContent = say("gone"); shown = ""; }
+}
+$("pick").onclick = async () => { $("pick").disabled = true; await send("pick"); $("pick").disabled = false; };
+$("form").onsubmit = event => { event.preventDefault(); begin($("path").value); };
+$("quit").onclick = async () => {
+  closed = true;
+  await send("quit");
+  document.querySelectorAll("section, #quit").forEach(e => { e.hidden = true; });
+  $("error").hidden = false; $("error").textContent = say("closed");
+};
+tick(); setInterval(tick, 700);
+</script></body></html>

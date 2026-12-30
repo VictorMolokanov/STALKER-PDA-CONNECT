@@ -1,0 +1,75 @@
+{
+  "id": "chronicles-of-pripyat",
+  "name": "Chronicles of Pripyat",
+  "extends": "call-of-pripyat",
+  "description": "@data.mod_chronicles",
+  "locate": [
+    "steamapps/common/stalker prypiat/Chronicles of Pripyat 4.26 IX-Ray",
+    "steamapps/common/stalker prypiat"
+  ],
+  "required": [
+    "bin/xrEngine.exe",
+    "gamedata/configs/ui/pda_tasks_16.xml"
+  ],
+  "engine": "ix-ray",
+  "process": null,
+  "module": null,
+  "save_format": null,
+  "memory": null,
+  "archives": [
+    "resources/*.db*",
+    "localization/*.db*",
+    "patches/*.db*"
+  ],
+  "layers": {
+    "addons": "ixr_addons",
+    "platform": "platforms/cop"
+  },
+  "languages": ["eng", "rus"],
+  "user_config": "userdata/user.ltx",
+  "ui": {
+    "windows": {
+      "orders": "ui/pda_weather_16.xml",
+      "beacons": "ui/pda_beacons_16.xml",
+      "encyclopedia": "ui/pda_encyclopedia_16.xml",
+      "applications": "ui/pda_puzzles_16.xml"
+    }
+  },
+  "book": {
+    "conditions": null,
+    "articles": "plugins/lz_new_mechanics_encyclopedia.ltx",
+    "article_groups": ["pf_story_encyclopedia_documents", "pf_story_encyclopedia_program", "lz_ghost_city_encyclopedia", "lz_pripyat_before_accident_encyclopedia", "pf_photographer_encyclopedia", "lz_nm_encyclopedia_mutants", "lz_nm_encyclopedia_mechanics", "lz_nlc_art_cooking_recipes"],
+    "tasks": {
+      "only": ["pf_*", "hide_from_surge"],
+      "titles": {"zat_b29_adv_task": null},
+      "targets": {"pf_story_brother_followup": ["pf_story_preacher"], "pf_story_brother_outfit": ["pf_story_preacher"]}
+    },
+    "orders": {"file": "misc/lz_orders.ltx", "script": "scripts/lz_orders.script"},
+    "hunts": {"script": "scripts/pf_trapper_hunts.script", "title": "pf_trapper_hunt_task_title", "text": "pf_trapper_hunt_task_hunting", "icon": "ui_inGame2_Ohota_na_Krovososov"},
+    "stashes": [
+      {"script": "scripts/pf_fixed_house_stashes.script", "name": "@data.stash_house"},
+      {"script": "scripts/pf_static_property_stashes.script", "name": "@data.stash_property"},
+      {"script": "scripts/pf_static_vehicle_stashes.script", "name": "@data.stash_car"}
+    ],
+    "places": [
+      {"script": "scripts/pf_story_encounter.script", "after": "STASH_POSITION", "text": "pf_story_legendary_stash_name", "spot": "pf_stash_orange", "kind": "treasure"},
+      {"script": "scripts/pf_bunker_access.script", "after": "function case_position", "text": "pf_bunker_access_title", "spot": "storyline_task_location", "kind": "goal", "task": "pf_bunker_access"}
+    ],
+    "anomalies": "scripts/pf_proc_group_markers.script",
+    "people": [
+      {"script": "scripts/pf_scientist_bunker.script"},
+      {"script": "scripts/pf_yanov_station.script"},
+      {"script": "scripts/pf_yanov_freedom_residents.script"},
+      {"script": "scripts/pf_hf_savka.script"},
+      {"script": "scripts/pf_story_brother_outfit.script", "section": "pf_story_brother_yanov", "after": "section=RESIDENT_SECTION"},
+      {"script": "scripts/pf_story_encounter.script", "section": "pf_story_preacher", "after": "PREACHER_POSITION"},
+      {"script": "scripts/pf_monolith_guardian.script", "section": "pf_monolith_guardian", "after": "TARGET_POSITION"},
+      {"object": "pf_guide"},
+      {"section": "pf_nocturne", "note": "@data.nocturne"}
+    ],
+    "statistics": ["pda_stat_1", "pda_stat_2", "pda_stat_3", "pda_stat_5", "pda_stat_4", "pda_stat_6",
+      "pf_stash_statistics_green_caption", "pf_stash_statistics_cyan_caption", "pf_stash_statistics_purple_caption",
+      "pf_stash_statistics_legendary_caption", "pf_stash_statistics_red_caption"],
+    "applications": ["pf_puzzles_samegame", "pf_puzzles_net", "pf_puzzles_solo", "pf_puzzles_unequal", "pf_puzzles_wordle", "pf_nes"]
+  }
+}

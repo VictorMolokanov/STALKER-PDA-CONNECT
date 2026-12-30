@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ground">#12130F</color>
+    <color name="panel">#1A1B16</color>
+    <color name="edge">#3F3C30</color>
+    <color name="text">#C9BFA8</color>
+    <color name="bright">#E7DFC8</color>
+    <color name="dim">#9A917C</color>
+    <color name="amber">#E7A80C</color>
+    <color name="amber_dark">#4C3D10</color>
+    <color name="amber_text">#FFE2A0</color>
+    <color name="good">#8FBF4D</color>
+    <color name="bad">#E0694F</color>
+</resources>

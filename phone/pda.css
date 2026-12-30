@@ -1,0 +1,37 @@
+/* Без нових можливостей CSS: сторінка має працювати в браузері Android 8.1.
+   Розміри, кольори, шрифти й картинки PDA приходять із файлів гри, тут лише поведінка. */
+* { box-sizing: border-box; }
+html, body { position: fixed; left: 0; top: 0; width: 100%; height: 100%; margin: 0; overflow: hidden; background: #000; }
+body { color: #b5aa94; font: 16px/18px "Arial Narrow", "Roboto Condensed", sans-serif-condensed, Arial, sans-serif;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-font-smoothing: antialiased;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; }
+#stage div { position: absolute; }
+#stage .flow, #stage .flow div.in { position: relative; }
+.pane { visibility: hidden; pointer-events: none; }
+.pane.on { visibility: visible; pointer-events: auto; }
+.tap { cursor: pointer; }
+/* Кнопки в грі дрібні, тому зона дотику більша за картинку. */
+.tap:after { content: ""; position: absolute; left: -7px; right: -7px; top: -9px; bottom: -9px; }
+.tools .tap:after { left: 0; right: -1px; top: -20px; bottom: -14px; }
+.wide-tap:after { left: -14px; right: -16px; top: -14px; bottom: -14px; }
+.thin-tap:after { left: -12px; right: -12px; top: 0; bottom: 0; }
+.row-tap:after, .plain-tap:after { display: none; }
+.text { white-space: pre-wrap; word-wrap: break-word; }
+.line { white-space: nowrap; }
+.scroll { overflow-x: hidden; overflow-y: scroll; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+.tools { z-index: 2; }
+.grip { touch-action: none; }
+.map { overflow: hidden; touch-action: none; background: #0b0d0b; }
+.world { left: 0; top: 0; transform-origin: 0 0; }
+.world div { background-size: 100% 100%; }
+.over { pointer-events: none; z-index: 5; }
+.lost { color: #d0563c; white-space: nowrap; text-align: right; pointer-events: none; z-index: 5; }
+.instead { overflow: hidden; }
+.instead:not(:empty) + * { visibility: hidden; }
+/* Пошук в енциклопедії */
+input { position: absolute; left: 10px; top: 5px; width: calc(100% - 20px); height: 22px; padding: 0; border: 0; outline: 0; background: transparent; color: #fff;
+  -webkit-user-select: text; user-select: text; }
+input::placeholder { color: #8b8b8b; }
+#loading { position: absolute; left: 0; right: 0; top: 45%; text-align: center; }
