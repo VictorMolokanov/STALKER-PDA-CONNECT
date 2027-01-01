@@ -136,7 +136,7 @@
  "launcher.mod_about": "Мод на основі іншого профілю",
  "launcher.mod_busy": "PDA зараз працює з цим модом. Спершу вимкни його.",
  "launcher.mods": "МОДИ",
- "launcher.need_pyside": "Для вікна потрібен PySide6: python3 -m pip install -r requirements.txt\nБез вікна PDA запускається так: python3 pc_client.py",
+ "launcher.need_pyside": "Для вікна потрібен PySide6 (в Arch пакет pyside6). У теці програми:\npython3 -m venv .venv\n.venv/bin/python -m pip install -r requirements.txt\n.venv/bin/python launcher.py\nБез вікна PDA запускається так: python3 pc_client.py",
  "launcher.new_code": "Новий код",
  "launcher.no_mods": "Модів ще немає. Натисни «Додати мод» і вкажи теку, де він установлений.",
  "launcher.no_network": "Немає мережі",

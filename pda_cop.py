@@ -14,7 +14,7 @@ from book import RANDOM_PLACE, UNKNOWN_PLACE, chunks, Packet
 from game_files import GameFiles, languages as game_languages
 from ixray import Configs, decode, words
 from pda_ui import CACHE, FRAME_PARTS, PdaUi, child, clean, level_rect, texture_name, walk
-from textures import TextureError, dds_size, shrink, to_png
+from textures import TextureError, shrink, to_png
 
 FONTS = {"letterica16": "ui_font_letterica16", "letterica18": "ui_font_letterica18", "letterica25": "ui_font_letterica25"}
 FONT_VERSION = "1"
@@ -444,7 +444,7 @@ class CopBook:
     # Люди
 
     def people(self):
-        ui, out, self.where = self.ui, [], {}
+        out, self.where = [], {}
         for entry in self.wanted.get("people", []):
             text = self.script(entry["script"]) if "script" in entry else ""
             if "object" in entry:

@@ -24,20 +24,25 @@ The launcher and live data work on Linux, the game may run through Proton. For W
 
 ## Installation
 
-The first public version is **0.1**. Ready files are on the [releases page](https://github.com/VictorMolokanov/STALKER-PDA-CONNECT/releases). Their SHA-256 sums are in `SHA256SUMS.txt`.
+The current version is **0.1.1**. Ready files are on the [releases page](https://github.com/VictorMolokanov/STALKER-PDA-CONNECT/releases). Their SHA-256 sums are in `SHA256SUMS.txt`.
 
-**Linux.** Download and extract `stalker-pda-client-0.1-linux.zip`. You need Python 3.8+ and PySide6 (on Arch install `pyside6` instead of using pip):
+**Linux.** Download and extract `stalker-pda-client-0.1.1-linux.zip`. You need Python 3.8+ and PySide6. In the program folder:
 
 ```
-python3 -m pip install -r requirements.txt
-python3 launcher.py
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python launcher.py
 ```
+
+The separate `.venv` is needed because Debian, Ubuntu, Fedora and others do not let pip change the system Python. On Debian and Ubuntu you may need the `python3-venv` package first. On Arch none of this is needed: install the `pyside6` package and run `python3 launcher.py`.
+
+To open the launcher from the application menu, run `.venv/bin/python launcher.py --install-shortcut` once (on Arch `python3 launcher.py --install-shortcut`). The shortcut remembers this Python and this folder; if you move them, create it again.
 
 Choose the game, turn the PDA on, then open the shown address on the phone or scan the QR code. Without a window: `python3 pc_client.py`. If the page does not open, the firewall blocks port 8765; for ufw: `sudo ufw allow from 192.168.0.0/16 to any port 8765 proto tcp`.
 
-**Android 8 or newer.** Open `http://ADDRESS:8765/app` on the phone and install the app, or take `stalker-pda-0.1.apk` from the release. The app finds the computer itself, saves the chosen game and then works without the computer.
+**Android 8 or newer.** Open `http://ADDRESS:8765/app` on the phone and install the app, or take `stalker-pda-0.1.apk` from the release. The app finds the computer itself, saves the chosen game and then works without the computer. The app has not changed since version 0.1: if it is already on your phone, there is no need to install it again, just update the client.
 
-**Windows 10 or 11.** Extract `stalker-pda-windows-0.1.zip` and open `START-PDA.bat`. Python is already inside.
+**Windows 10 or 11.** Extract `stalker-pda-windows-0.1.1.zip` and open `START-PDA.bat`. Python is already inside.
 
 ## Reading and writing game memory
 

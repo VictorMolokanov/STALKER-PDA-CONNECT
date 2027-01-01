@@ -33,15 +33,17 @@
 
 ## Встановлення
 
-Перша публічна версія: **0.1**. Готові файли лежать на [сторінці випусків](https://github.com/VictorMolokanov/STALKER-PDA-CONNECT/releases).
+Поточна версія: **0.1.1**. Готові файли лежать на [сторінці випусків](https://github.com/VictorMolokanov/STALKER-PDA-CONNECT/releases).
 
 | Файл | Для чого |
 | --- | --- |
-| `stalker-pda-client-0.1-linux.zip` | клієнт і лаунчер для Linux, апка вже всередині |
+| `stalker-pda-client-0.1.1-linux.zip` | клієнт і лаунчер для Linux, апка вже всередині |
 | `stalker-pda-0.1.apk` | апка для Android 8 і новіших |
-| `stalker-pda-windows-0.1.zip` | збирач для Windows 10 і 11, Python і апка вже всередині |
+| `stalker-pda-windows-0.1.1.zip` | збирач для Windows 10 і 11, Python і апка вже всередині |
 
 Контрольні суми SHA-256 лежать поруч, у файлі `SHA256SUMS.txt`. Апку можна не завантажувати окремо: її віддає сам клієнт за адресою `http://АДРЕСА:8765/app`.
+
+Апка від версії 0.1 не змінилася. Якщо вона вже стоїть на телефоні, перевстановлювати її не треба: онови лише клієнт.
 
 Можна працювати й просто з коду:
 
@@ -54,14 +56,17 @@ cd STALKER-PDA-CONNECT
 
 ## Запуск через лаунчер
 
-Потрібні Linux, Python 3.8+ і PySide6:
+Потрібні Linux, Python 3.8+ і PySide6. У теці програми:
 
 ```
-python3 -m pip install -r requirements.txt
-python3 launcher.py
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python launcher.py
 ```
 
-В Arch і похідних замість pip постав пакет `pyside6`. Щоб відкривати лаунчер із меню програм, один раз виконай `python3 launcher.py --install-shortcut`.
+Окреме середовище `.venv` потрібне, бо Debian, Ubuntu, Fedora та інші не дозволяють pip міняти системний Python. У Debian та Ubuntu спершу може знадобитися пакет `python3-venv`. В Arch і похідних усе це зайве: постав пакет `pyside6` і запускай `python3 launcher.py`.
+
+Щоб відкривати лаунчер із меню програм, один раз виконай `.venv/bin/python launcher.py --install-shortcut` (в Arch `python3 launcher.py --install-shortcut`). Ярлик запам'ятає цей Python і цю теку: якщо їх перенести, створи його ще раз.
 
 1. Вибери гру. Якщо її немає у Steam, натисни «Вибрати теку».
 2. Натисни «Увімкнути PDA».
@@ -110,7 +115,7 @@ python3 launcher.py
 
 Поки лише для Тіні Чорнобиля. Складає пакет для апки з гри на комп'ютері з Windows. Живих даних у ньому немає, лише енциклопедія, карти й останнє збереження. Вікном є сторінка в браузері, тека гри шукається у Steam і GOG.
 
-Архів для людей складає `python3 windows_archive.py python-3.13.17-embed-amd64.zip SHA256`: першим іде офіційний переносний Python з python.org, другим його контрольна сума із сайту. Результат: `dist/stalker-pda-windows-0.1.zip`.
+Архів для людей складає `python3 windows_archive.py python-3.13.17-embed-amd64.zip SHA256`: першим іде офіційний переносний Python з python.org, другим його контрольна сума із сайту. Результат: `dist/stalker-pda-windows-0.1.1.zip`.
 
 ## Мови
 
@@ -263,7 +268,7 @@ python3 launcher.py
 - `launcher.py` це вікно, `service.py` керує службою, `network.py` визначає адресу й перевіряє порт, `qr.py` малює QR-код, `settings.py` зберігає вибір.
 - `phone_app.py` відповідає апці, `pairing.py` сполучає її з комп'ютером, `bundle.py` складає офлайн-пакет, `book.py` збирає для нього енциклопедію (`spawns/all.spawn`, завдання, тайники, профілі), `installs.py` перелічує встановлені ігри й запускає їх.
 - `pc_windows.py` це збирач для Windows, `windows_paths.py` шукає для нього гру, `windows/` містить сторінку, файл запуску й README, `windows_archive.py` складає архів.
-- `share.py` складає архів клієнта `dist/stalker-pda-client-0.1-linux.zip` за переліком дозволених файлів. Папки `android/` і `tests/` до нього не входять.
+- `share.py` складає архів клієнта `dist/stalker-pda-client-0.1.1-linux.zip` за переліком дозволених файлів. Папки `android/` і `tests/` до нього не входять.
 - `android/` містить апку на Kotlin. Вигляд PDA вона бере з тієї самої сторінки `phone/`.
 - `profiles.py` читає й перевіряє профілі, `profiles/` містить вбудовані.
 - `tests/` запускається командою `python3 -m unittest`.

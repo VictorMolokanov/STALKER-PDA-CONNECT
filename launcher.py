@@ -160,6 +160,7 @@ class Launcher(QtWidgets.QWidget):
         self.list = QtWidgets.QListWidget()
         self.list.setFixedWidth(270)
         self.list.setWordWrap(True)
+        self.list.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.list.setIconSize(QtCore.QSize(28, 28))
         self.list.currentRowChanged.connect(self.select)
         left.addWidget(self.list, 1)
@@ -843,7 +844,9 @@ class PairPhone(QtWidgets.QDialog):
 
 
 def install_shortcut():
-    """Ярлик у меню програм; нічого не запускає автоматично."""
+    """Ярлик у меню програм; нічого не запускає автоматично.
+
+    Запускає той самий Python, що й зараз: PySide6 може стояти лише в ньому (venv)."""
     path = Path.home() / ".local/share/applications/stalker-pda.desktop"
 
     def quoted(text):
@@ -852,8 +855,8 @@ def install_shortcut():
         return '"%s"' % text.replace("\\", "\\\\").replace("%", "%%")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("[Desktop Entry]\nType=Application\nName=STALKER PDA\nComment=Your phone as a S.T.A.L.K.E.R. PDA\n"
-                    "Exec=python3 %s\nIcon=%s\nTerminal=false\nCategories=Game;\nStartupWMClass=stalker-pda\n"
-                    % (quoted(str(HERE / "launcher.py")), HERE / "icon.svg"), "utf-8")
+                    "Exec=%s %s\nIcon=%s\nTerminal=false\nCategories=Game;\nStartupWMClass=stalker-pda\n"
+                    % (quoted(sys.executable or "python3"), quoted(str(HERE / "launcher.py")), HERE / "icon.svg"), "utf-8")
     show(word("launcher.shortcut", path))
 
 

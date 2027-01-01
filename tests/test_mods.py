@@ -12,8 +12,9 @@ from unittest import mock
 
 import live_check
 import mod_finder
+import pda_ui
 from live_reader import LiveError
-from mod_finder import ERROR, FOUND, Finder, NotMod, detect, game_config, game_root
+from mod_finder import ERROR, Finder, NotMod, detect, game_config, game_root
 from pda_cop import residents
 from profiles import create_mod, load_profiles
 from texts import plain
@@ -80,6 +81,15 @@ class FolderTest(Folder):
         self.put("fsgame.ltx", "$a$ = false|false|..\\..\\x\\\n$b$ = false|false|C:\\x\n$game_data$ = true|true|$fs_root$|gamedata\\\n$d$ = false|false|$d$|x\n")
         places, loose, outside = game_config(self.folder)
         self.assertEqual((sorted(outside), loose, places["$game_data$"]), (["$a$", "$b$"], True, "gamedata"))
+
+    def test_folder_behind_link(self):
+        """~/.steam/steam є посиланням, тому вибрана тека й шлях файла можуть починатися по-різному."""
+        real, link = self.folder / "справжня", self.folder / "посилання"
+        real.mkdir()
+        link.symlink_to(real)
+        finder = Finder(link)
+        self.assertEqual(finder.short(link / "a/b.ltx"), "a/b.ltx")
+        self.assertEqual(finder.short(real.resolve() / "a/b.ltx"), "a/b.ltx")
 
     def test_report_is_impersonal(self):
         report = mod_finder.Report(Path.home() / "ігри/мод")
@@ -151,6 +161,35 @@ class ChroniclesTest(unittest.TestCase):
             self.assertEqual(same(finder.book[part]), same(hand[part]), part)
         self.assertGreaterEqual(len(finder.book["people"]), len(hand["people"]) - 1)
         self.assertGreaterEqual(len(finder.book["locations"]), len(hand["locations"]) - 1)
+
+
+class SidesTest(unittest.TestCase):
+    """Prosectors: назви лівої й правої половини довідки та ліній у статистиці переставлено."""
+
+    @staticmethod
+    def item(name, x, width):
+        return {"t": name, "a": {"x": str(x), "width": str(width)}}
+
+    def names(self, left, right, lines):
+        book = {"c": [self.item("left_frame_window", 0, left), self.item("right_frame_window", 1, right),
+                      self.item("left_auto_static", 2, 4), self.item("idx_list", 3, 9)]}
+        stats = {"c": [self.item("chicon_frame_window", 0, 298), self.item("right_auto_static", lines, 4),
+                       self.item("left_auto_static", 9, 4)]}
+        pda_ui.same_sides({"encyclopedia": book, "actor_statistic": stats})
+        return [c["t"] for c in book["c"]], [c["t"] for c in stats["c"]]
+
+    def test_swapped(self):
+        self.assertEqual(self.names(298, 448, 416), (
+            ["right_frame_window", "left_frame_window", "right_auto_static", "idx_list"],
+            ["chicon_frame_window", "left_auto_static", "right_auto_static"]))
+
+    def test_original_untouched(self):
+        self.assertEqual(self.names(448, 298, 269), (
+            ["left_frame_window", "right_frame_window", "left_auto_static", "idx_list"],
+            ["chicon_frame_window", "right_auto_static", "left_auto_static"]))
+
+    def test_no_windows(self):
+        pda_ui.same_sides({})
 
 
 class FakeLive:

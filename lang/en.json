@@ -136,7 +136,7 @@
  "launcher.mod_about": "A mod based on another profile",
  "launcher.mod_busy": "The PDA is using this mod now. Turn it off first.",
  "launcher.mods": "MODS",
- "launcher.need_pyside": "The window needs PySide6: python3 -m pip install -r requirements.txt\nWithout the window start the PDA like this: python3 pc_client.py",
+ "launcher.need_pyside": "The window needs PySide6 (on Arch the pyside6 package). In the program folder:\npython3 -m venv .venv\n.venv/bin/python -m pip install -r requirements.txt\n.venv/bin/python launcher.py\nWithout the window start the PDA like this: python3 pc_client.py",
  "launcher.new_code": "New code",
  "launcher.no_mods": "No mods yet. Press “Add a mod” and choose the folder where it is installed.",
  "launcher.no_network": "No network",

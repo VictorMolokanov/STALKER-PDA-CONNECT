@@ -11,7 +11,7 @@ window.PdaKinds.cop = function (kit, more) {
   var box = kit.box, each = kit.each, find = kit.find, kids = kit.kids, num = kit.num, region = kit.region, picture = kit.picture;
   var fill = kit.fill, tap = kit.tap, row = kit.row, rows = kit.rows, clear = kit.clear, pick = kit.pick, state = kit.state;
   var ORANGE = 'rgb(240,155,45)', LIGHT = 'rgb(220,220,220)', PLAIN = 'rgb(170,170,170)', DIM = 'rgb(120,120,120)', WHITE = 'rgb(255,255,255)';
-  var BACK = 'ui_inGame2_pda_buttons_background', ROW = 32, HEAD = 34, GAP = 6;
+  var BACK = 'ui_inGame2_pda_buttons_background', ROW = 32, HEAD = 34;
   var BUTTONS = kids(find(W.pda, 'tab'), 'button');
   function heading(win) { // у моді може не бути цього вікна
     var text = find(win, 'frame1/caption/text');

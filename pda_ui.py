@@ -90,6 +90,31 @@ def texture_name(text):
     return text.strip().replace("\\", "/").lower()
 
 
+def same_sides(windows):
+    """Деякі моди міняють місцями назви лівої й правої половини вікна. Сторінка чекає назв оригінальної гри."""
+    def node(tree, name):
+        return next((c for c in tree.get("c", ()) if c["t"] == name), {"a": {}})
+
+    def size(item, key):
+        try:
+            return float(item["a"].get(key, 0))
+        except ValueError:
+            return 0
+
+    def swap(tree, *tails):
+        for item in tree.get("c", ()):
+            side, _, tail = item["t"].partition("_")
+            if side in ("left", "right") and tail in tails:
+                item["t"] = ("right_" if side == "left" else "left_") + tail
+
+    book, stats = windows.get("encyclopedia", {}), windows.get("actor_statistic", {})
+    if size(node(book, "right_frame_window"), "width") > size(node(book, "left_frame_window"), "width") > 0:
+        swap(book, "frame_window", "frame_line", "auto_static")
+    wide = max((size(c, "x") for c in stats.get("c", ()) if c["t"] == "right_auto_static"), default=0)
+    if wide > size(node(stats, "chicon_frame_window"), "width") > 0:
+        swap(stats, "auto_static")
+
+
 def level_rect(bound, rect):
     """Місце рівня на загальній карті у формі самого рівня.
 
@@ -562,6 +587,7 @@ class PdaUi:
         for name, path in self.config["windows"].items():
             tree = convert(parse_xml(reveal(self.xml(path), "reputation")))
             windows[name] = next(c for c in tree["c"])
+        same_sides(windows)
         spots = {}
         nodes = child(parse_xml(self.xml(self.config["map_spots"])), "map_spots")
         by_name = {}

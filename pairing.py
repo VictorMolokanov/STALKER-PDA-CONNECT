@@ -113,7 +113,7 @@ class Pairing:
         """Апка довела, що знає код. Повертає (номер телефона, наш доказ)."""
         with self.lock:
             key, name, code = self.sessions.pop(number, (None, None, None))
-            if key is None or _read(CODE_FILE).get("code") != code or not hmac.compare_digest(mac(key, "phone"), proof):
+            if key is None or _read(CODE_FILE).get("code") != code or not same(mac(key, "phone"), proof):
                 raise PairingError(msg("pc.pair_wrong"))
             drop_code()
             phone, known = secrets.token_hex(8), phones()
@@ -136,13 +136,18 @@ class Pairing:
         known = phones().get(phone)
         if known is None or made is None or time.monotonic() - made > NONCE_LIFETIME:
             return False
-        return hmac.compare_digest(mac(bytes.fromhex(known["key"]), "command", nonce, path, digest(body)), sign)
+        return same(mac(bytes.fromhex(known["key"]), "command", nonce, path, digest(body)), sign)
 
     @staticmethod
     def prove(phone, nonce, body):
         """Підпис відповіді: апка бачить, що відповів саме її комп'ютер."""
         known = phones().get(phone)
         return mac(bytes.fromhex(known["key"]), "answer", nonce, digest(body)) if known and nonce else None
+
+
+def same(ours, theirs):
+    """Порівняння підписів за сталий час. Чуже може бути з будь-якими символами, тому порівнюємо байти."""
+    return hmac.compare_digest(ours.encode("utf-8"), theirs.encode("utf-8", "surrogatepass"))
 
 
 def digest(body):

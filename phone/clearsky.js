@@ -12,12 +12,11 @@ window.PdaKinds.clearsky = function (kit) {
   var STORY = 'primary_task_location', SIDE = 'secondary_task_location';
 
   return window.PdaKinds.cop(kit, function (panes, t) {
-    var words = t.words, stretched = t.stretched, framed = t.framed, strip = t.strip, across = t.across, upright = t.upright, list = t.list;
+    var words = t.words, stretched = t.stretched, framed = t.framed, strip = t.strip, upright = t.upright, list = t.list;
     var paragraph = t.paragraph, choice = t.choice, link = t.link, chosen = t.chosen;
 
     function shown(node, end) { return region(find(node, 'texture').x + end); }
     function hint(node) { var h = node && find(node, 'hint_text'); return h ? h.x : ''; }
-    function panel(parent, x, y, w, h) { return strip(parent, 'ui_pda2_fr2', x, y, w, h, true); }
     function dialog(parent, x, y, w, h) { return framed(parent, 'ui_icons_PDA_dialog', x, y, w, h); }
     function plain(text) { return String(text || '').replace(/%c\[[^\]]*\]/g, '').replace(/\\n/g, '\n').replace(/\n[ \t]*(\n[ \t]*)+/g, '\n'); }
     function byId(items, id) { return (items || []).filter(function (one) { return one.id === id; })[0]; }
@@ -75,7 +74,7 @@ window.PdaKinds.clearsky = function (kit) {
     var steady = true;  // у списках гри смуга стоїть завжди, крім кількох місць (див. quiet)
     t.scrollbar = function (parent, x, y, length, get, set) { return kit.scrollbar(parent, x, y, length, false, steady && !book(), get, set); };
     function quiet(parent, x, y, w, h) { var was = steady, made; steady = false; made = list(parent, x, y, w, h); steady = was; return made; }
-    function decor(pane, node, flat) {
+    function decor(pane, node) {
       // Тло, лінії й написи вікна так, як їх складено в розмітці. Товщина ліній лишається своя.
       var a = node.a, name = find(node, 'texture').x, w = num(a.width) * t.area().w / 797, h = num(a.height) * t.area().h / 620;
       if (region(name + '_b')) { strip(pane, name, X(num(a.x)), Y(num(a.y)), w, h, a.vertical === '1'); } else { stretched(pane, name, X(num(a.x)), Y(num(a.y)), w, h); }
@@ -657,7 +656,8 @@ window.PdaKinds.clearsky = function (kit) {
         var node = find(G, name), text = find(node, 'text');
         check(pane, X(num(node.a.x)) - 4, Y(num(node.a.y)) - 8, text.x, kit.color(text.a), function () { return m.on[i]; }, function () { m.on[i] = !m.on[i]; render(true); });
       });
-      var cap = inked(pane, find(G, 'date_caption'), undefined, X(583) - 160, Y(100), 154), clock = inked(pane, find(G, 'date'), '', X(583), Y(100));
+      inked(pane, find(G, 'date_caption'), undefined, X(583) - 160, Y(100), 154);
+      var clock = inked(pane, find(G, 'date'), '', X(583), Y(100));
       inked(pane, find(G, 'period_caption'), undefined, X(416) - 166, Y(170) + 2, 154);
       var tile = stretched(pane, 'ui_date_back_tile', X(438), Y(170), 188 * k, 23);
       if (tile) { tile.style.opacity = num(find(G, 'period/texture').a.a) / 255; }

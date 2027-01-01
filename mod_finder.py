@@ -220,7 +220,9 @@ class Finder:
         return re.sub(r"[_]+", " ", parts[-1]).strip()[:80] or "Mod"
 
     def short(self, path):
-        return Path(path).relative_to(self.folder).as_posix()
+        # Теку могли вибрати через посилання, як ~/.steam/steam, а файли всередині вже мають справжній шлях.
+        path, real = Path(path), self.folder.resolve()
+        return path.relative_to(real if real in path.parents else self.folder).as_posix()
 
     # Крок 1: тека, програма, архіви
 

@@ -32,7 +32,8 @@ class ShareTest(unittest.TestCase):
 
     def test_one_version(self):
         gradle = (HERE / "android/app/build.gradle.kts").read_text("utf-8")
-        self.assertEqual(re.search(r'versionName = "(.+)"', gradle).group(1), texts.VERSION)
+        app = re.search(r'versionName = "(.+)"', gradle).group(1)
+        self.assertTrue((texts.VERSION + ".").startswith(app + "."), "апка з іншого випуску")
 
     def test_apk_has_no_game_files(self):
         if not (HERE / share.APK).is_file():

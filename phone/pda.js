@@ -41,7 +41,7 @@
     // Тягнуть смугу прокрутки: move отримує точку відносно елемента.
     function at(event) {
       var p = toStage(event.touches ? event.touches[0] : event), o = origin(el);
-      event.preventDefault();
+      if (event.cancelable) { event.preventDefault(); }
       move(p.x - o.x, p.y - o.y);
     }
     el.className += ' grip';
@@ -211,7 +211,9 @@
     var node = find(windows.hint_item, 'button_hint'), o = origin(el), d = node && find(node, 'description');
     hideHint();
     if (!d) { return; }
-    var words = box(null, num(d.a.x), num(d.a.y), null, null, 'line'), h = num(node.a.height);
+    // Гра малює підказку смужкою, а деякі моди рамкою, і тоді висоту задає рамка.
+    var strip = find(node, 'frame_line'), edge = strip || find(node, 'frame_window');
+    var words = box(null, num(d.a.x), num(d.a.y), null, null, 'line'), h = num((strip || !edge ? node : edge).a.height);
     fontOf(words, find(d, 'text').a);
     words.style.color = color(find(d, 'text').a);
     fill(words, text);
@@ -219,9 +221,11 @@
     var w = Math.max(70, words.offsetWidth + 2 * num(d.a.x));
     stage.removeChild(words);
     hintBox = box(stage, Math.max(0, Math.min(view.w - w, o.x)), o.y > 60 ? o.y - h - 14 : o.y + 34, w, h, 'over');
-    var line = JSON.parse(JSON.stringify(find(node, 'frame_line')));
-    line.a.width = w;
-    frameLine(hintBox, line);
+    if (edge) {
+      edge = JSON.parse(JSON.stringify(edge));
+      edge.a.width = w;
+      (strip ? frameLine : frame)(hintBox, edge);
+    }
     hintBox.appendChild(words);
     hintBox.style.animation = 'pda-hint .5s linear 1';
   }
@@ -850,7 +854,7 @@
     function move(event) {
       if (!last) { return; }
       var now = read(event);
-      event.preventDefault();
+      if (event.cancelable) { event.preventDefault(); }
       if (now.n !== last.n) { last = now; return; }
       if (now.n > 1 && last.d > 5) { self.zoom(now.d / last.d, now.x, now.y); }
       var dx = now.x - last.x, dy = now.y - last.y;
@@ -1241,7 +1245,15 @@
       decor(rf, w, 'left_auto_static');
       var heading = label(rf, find(w, 'article_header_static'));
       var card = place(lf, find(w, 'character_info')), list = scroller(lf, find(w, 'master_list').a);
-      var details = scroller(rf, find(w, 'detail_list').a), parts = find(w, 'actor_stats_wnd');
+      var area = find(w, 'detail_list').a, top = find(w, 'article_header_static').a, parts = find(w, 'actor_stats_wnd');
+      var under = num(top.y) + num(top.height) - num(area.y);
+      if (book && under > 0) {
+        // У моді список починається вище за заголовок, бо гра його не показує.
+        area = JSON.parse(JSON.stringify(area));
+        area.y = num(area.y) + under;
+        area.height = num(area.height) - under;
+      }
+      var details = scroller(rf, area);
       function points(id) {
         var data = state.statistics, sum = 0;
         if (!data) { return '–'; }

@@ -11,7 +11,7 @@ from datetime import timedelta
 import pda_ui
 from ixray import decode, words
 from pda_cop import variants
-from pda_pripyat import EPOCH, JOBS, SPAWN, SQUADS, People, PripyatBook, PripyatUi, near
+from pda_pripyat import EPOCH, JOBS, SQUADS, People, PripyatBook, PripyatUi, near
 from pda_ui import child
 from textures import TextureError, to_png
 from texts import msg

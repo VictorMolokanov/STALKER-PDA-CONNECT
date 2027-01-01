@@ -18,7 +18,7 @@ android {
         applicationId = "ua.stalkerpda"
         minSdk = 26
         targetSdk = 34
-        // Android порівнює лише versionCode, тож він завжди зростає. versionName той самий, що VERSION у texts.py.
+        // Android порівнює лише versionCode, тож він завжди зростає. versionName: версія проєкту, у якій апка востаннє змінилася.
         versionCode = 7
         versionName = "0.1"
     }

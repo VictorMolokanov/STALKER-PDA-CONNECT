@@ -6,7 +6,6 @@
 """
 import os
 import re
-import sys
 import zipfile
 from pathlib import Path
 from texts import VERSION, leave, msg, show

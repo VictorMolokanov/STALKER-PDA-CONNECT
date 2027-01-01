@@ -11,7 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "0.1"  # версія проєкту: лаунчер, клієнт, назви архівів
+VERSION = "0.1.1"  # версія проєкту: лаунчер, клієнт, назви архівів. Апка має власну, у android/app/build.gradle.kts
 FOLDER = Path(__file__).resolve().parent / "lang"
 SPARE = "en"
 OPEN, CLOSE, NEXT = "\x01", "\x02", "\x03"

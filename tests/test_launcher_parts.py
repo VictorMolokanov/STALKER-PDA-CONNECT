@@ -1,6 +1,9 @@
 import http.server
+import importlib.util
 import json
+import os
 import socket
+import sys
 import tempfile
 import threading
 import unittest
@@ -94,6 +97,18 @@ class PortTest(unittest.TestCase):
             port = s.getsockname()[1]
             self.assertIs(network.client_status(port), False)
         self.assertIsNone(network.client_status(port))
+
+
+@unittest.skipUnless(importlib.util.find_spec("PySide6"), "немає PySide6")
+class ShortcutTest(unittest.TestCase):
+    def test_same_python(self):
+        """Ярлик запускає той Python, яким його створено: у venv PySide6 стоїть лише там."""
+        import launcher
+        with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, HOME=home), mock.patch.object(launcher, "show"), \
+                mock.patch.object(sys, "executable", "/x y/.venv/bin/python"):
+            launcher.install_shortcut()
+            text = (Path(home) / ".local/share/applications/stalker-pda.desktop").read_text("utf-8")
+        self.assertIn('\nExec="/x y/.venv/bin/python" "%s"\n' % (Path(launcher.__file__).resolve()), text)
 
 
 class SettingsTest(unittest.TestCase):

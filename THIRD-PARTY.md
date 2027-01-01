@@ -5,7 +5,7 @@
 | Частина / Part | Де / Where | Ліцензія / Licence |
 | --- | --- | --- |
 | [PySide6, Qt](https://doc.qt.io/qtforpython-6/) | лаунчер, встановлюється окремо / launcher, installed separately | LGPL-3.0 |
-| [Python 3.13 (embeddable)](https://www.python.org/) | лише `stalker-pda-windows-0.1.zip`, тека `python/` / only in the Windows archive | PSF License 2.0, `python/LICENSE.txt` |
+| [Python 3.13 (embeddable)](https://www.python.org/) | лише `stalker-pda-windows-0.1.1.zip`, тека `python/` / only in the Windows archive | PSF License 2.0, `python/LICENSE.txt` |
 | OpenSSL 3, Expat, libmpdec, libffi, bzip2, zlib, liblzma, SQLite, Microsoft Visual C++ runtime | усередині цього Python / inside that Python | `licenses/Apache-2.0.txt`, `licenses/Expat.txt`, `licenses/libmpdec.txt`; libffi, bzip2 і Microsoft: `python/LICENSE.txt`; zlib: zlib License; liblzma, SQLite: Public Domain. [Перелік Python / Python's list](https://docs.python.org/3.13/license.html) |
 | [Kotlin standard library](https://github.com/JetBrains/kotlin) | усередині апки / inside the app | Apache-2.0, `licenses/Apache-2.0.txt` |
 | [Gradle Wrapper 8.7](https://github.com/gradle/gradle) | `android/gradlew*`, `android/gradle/wrapper/` | Apache-2.0, `licenses/Apache-2.0.txt` |

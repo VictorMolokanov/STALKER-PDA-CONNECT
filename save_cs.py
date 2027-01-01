@@ -8,7 +8,7 @@ import struct
 from datetime import datetime
 
 from save_cop import NOBODY, STATES, moment, read_objects
-from save_reader import ACTOR_ID, CHUNK_OBJECTS, CHUNK_TIME, NO_PARENT, Reader, SaveError, lzo1x_decompress, split_chunks
+from save_reader import ACTOR_ID, CHUNK_OBJECTS, CHUNK_TIME, Reader, SaveError, lzo1x_decompress, split_chunks
 from texts import msg
 
 VERSION = 5

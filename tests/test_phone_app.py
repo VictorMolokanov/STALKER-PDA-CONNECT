@@ -1,6 +1,8 @@
 import http.client
+import io
 import json
 import secrets
+import socket
 import tempfile
 import threading
 import unittest
@@ -159,6 +161,42 @@ class AppTest(unittest.TestCase):
         self.phone.key = b"x" * 32
         self.assertEqual(self.phone.ask("POST", "/app/active", body, self.phone.sign("/app/active", body))[0], 401)
         self.assertEqual(len(self.orders), 1)
+
+    def test_strange_signature(self):
+        """Не-ASCII у підписі чи доказі дає звичайну відмову, а не обрив з'єднання."""
+        self.phone.pair(pairing.new_code())
+        body = json.dumps({"install": self.app.install, "task": "t", "step": 1}).encode()
+        headers = dict(self.phone.sign("/app/active", body), **{"X-Pda-Sign": "\u00e9" * 64})
+        self.assertEqual(self.phone.ask("POST", "/app/active", body, headers)[0], 401)
+        self.assertEqual(self.orders, [])
+        keys = pairing.Pairing()
+        for proof in ("підпис", "\udcff"):
+            number, _ = keys.begin(4, "Тест") if pairing.new_code() else None
+            with self.assertRaises(pairing.PairingError):
+                keys.finish(number, proof)
+
+    def test_silent_connection(self):
+        """Мовчазне з'єднання закривається саме, а потік подій живе довше за цей час."""
+        state = pc_client.State()
+        state.update(clock="12:00")
+        handler = pc_client.make_handler(state, FakeUi(), self.profile, None, self.app)
+        self.assertGreater(handler.timeout, 300)  # апка тримає з'єднання відкритим до п'яти хвилин
+        handler.timeout = 0.3
+        server = pc_client.Server(("127.0.0.1", 0), handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        with mock.patch("sys.stderr", io.StringIO()) as errors, mock.patch.object(pc_client, "show"):
+            with socket.create_connection(("127.0.0.1", server.server_port), timeout=5) as silent:
+                self.assertEqual(silent.recv(1), b"")
+            with socket.create_connection(("127.0.0.1", server.server_port), timeout=10) as events:
+                events.sendall(b"GET /events HTTP/1.1\r\nHost: x\r\n\r\n")
+                got = b""
+                while b"event: alive" not in got:  # перше нагадування приходить через три секунди
+                    part = events.recv(4096)
+                    self.assertTrue(part, got)
+                    got += part
+        self.assertEqual(errors.getvalue(), "")
 
     def test_start_needs_key(self):
         with mock.patch.object(installs, "play") as play:

@@ -4,7 +4,6 @@
 й скриптів, проводирі між рівнями, тайники з вмістом, досягнення з умовами та журнал.
 """
 import fnmatch
-import json
 import re
 from datetime import datetime, timedelta
 
@@ -12,7 +11,7 @@ import pda_ui
 from book import Packet, chunks, level_changer
 from ixray import decode, words
 from pda_cop import CopBook, CopUi, lua, variants
-from pda_ui import PdaUi, clean, read_levels, walk
+from pda_ui import PdaUi, read_levels
 from save_cop import human
 from save_reader import Reader
 from texts import msg

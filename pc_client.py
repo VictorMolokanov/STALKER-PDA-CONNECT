@@ -42,6 +42,7 @@ FILES = {"/": "index.html", "/pda.css": "pda.css", "/words.js": "words.js", "/pd
 KINDS = {".html": "text/html", ".css": "text/css", ".js": "text/javascript"}  # у Windows mimetypes залежить від реєстру
 READERS = {"xray-1.0": LiveGame, "xray-1.5": LiveCs, "xray-1.6": LiveCop}  # хто читає пам'ять якого рушія
 FAST, SLOW, RARE = 0.2, 1.0, 15.0  # секунди між читаннями
+QUIET = 600  # секунд чекаємо на мовчазне з'єднання; апка тримає своє відкритим до п'яти хвилин
 LIVE_ONLY = ("contacts", "locations", "tasks", "articles", "news", "ranking", "statistics", "attitudes", "sections", "active", "achievements", "war", "second")
 
 
@@ -293,6 +294,7 @@ def make_handler(state, ui, profile, ask, app):
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
+        timeout = QUIET  # телефон, що зник із Wi-Fi, не має лишати потік назавжди
         disable_nagle_algorithm = True  # інакше кожен файл офлайн-пакета чекає зайві 40 мс
 
         def do_GET(self):
